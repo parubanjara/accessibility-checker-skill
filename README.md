@@ -10,11 +10,11 @@ This repository contains a skill that scans **one web page** with Deque's local 
 
 ## Install the skill
 
-Once this repository is published on GitHub, give your agent this instruction:
+In Codex, give this prompt:
 
-> Install the `accessibility-checker` skill from `https://github.com/parubanjara/accessibility-checker-skills`. The skill is in `accessibility-checker`. Use this agent's supported skill installation location, and tell me when it is ready.
+> Use `$skill-installer` to install the `accessibility-checker` skill from `https://github.com/parubanjara/accessibility-checker-skills`, using the `accessibility-checker` directory in that repository. Tell me when the skill will be available.
 
-The agent should install the entire skill directory, including `SKILL.md`, `LICENSE`, `package.json`, `package-lock.json`, and `scripts/`. The installation location varies by agent.
+For another agent, ask it to install that same directory in its supported skill location. The installed directory should include `SKILL.md`, `LICENSE`, `package.json`, `package-lock.json`, and `scripts/`.
 
 The skill currently supports **macOS**. The agent installs its tools when first used, so you do not need to set up Node.js or Chrome. First use needs internet access and permission to download and run software. Cached tools use several hundred megabytes of disk space and remain available for later runs unless you ask the agent to remove them. Linux and Windows setup is not yet supported.
 
