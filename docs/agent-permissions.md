@@ -1,0 +1,13 @@
+# Agent permissions
+
+The agent needs permission for these specific operations. Approval prompts and sandbox settings vary by agent; in Claude Code, review them with [`/permissions`](https://code.claude.com/docs/en/permissions).
+
+| Operation | Access needed | When |
+| --- | --- | --- |
+| Install the skill | Download from `github.com` (and possibly `codeload.github.com` for a GitHub archive); write the complete skill directory to the agent's skill location, such as `~/.codex/skills/accessibility-checker/` or `~/.claude/skills/accessibility-checker/`. | Once, or when updating the skill |
+| Run the scanner | Read the installed skill files; execute `bash` and the bundled scripts, `node`, `npm`, Chrome for Testing, and ChromeDriver. The launcher also calls macOS tools including `curl`, `tar`, `unzip`, `shasum`, and `awk`. | Each scan; downloads and installation occur only when a tool is missing from the cache |
+| Download runtime and tools | Make HTTPS requests to `nodejs.org` if a compatible Node.js runtime is unavailable, `registry.npmjs.org` when installing the locked npm packages, and `storage.googleapis.com` for Chrome for Testing and ChromeDriver unless both browser paths are supplied. | First use or a cache miss |
+| Open the page | Make HTTP(S) requests to the requested URL, including `localhost` or another loopback address, and to any origins used by that page's resources. | Each scan |
+| Save results | Write to `~/Library/Caches/accessibility-checker/` (or `ACCESSIBILITY_CHECKER_CACHE_DIR`) and the chosen report directory; read the resulting JSON to assess findings and render the report. The default report directory is `accessibility-reports/` in the current workspace. | Each scan; cache writes occur when installing tools |
+
+The automated scan does not require `sudo`, global npm installation, macOS Screen Recording, Accessibility control of the desktop, or Claude Code's browser integration. Cache deletion is needed only when you explicitly request it.

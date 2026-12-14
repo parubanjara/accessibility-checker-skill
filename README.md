@@ -7,13 +7,13 @@ This repository contains a skill that scans **one web page** with Deque's local 
 - [Install the skill](#install-the-skill)
 - [Use the skill](#use-the-skill)
 - [Understanding the results](#understanding-the-results)
-- [Agent permissions](#agent-permissions)
+- [Agent permissions](docs/agent-permissions.md)
 - [Test](#test)
 
 ## Install the skill
 
 <details>
-<summary>Codex installation command</summary>
+<summary><h3>Codex installation command</h3></summary>
 
 Give Codex this prompt:
 
@@ -22,7 +22,7 @@ Give Codex this prompt:
 </details>
 
 <details>
-<summary>Claude Code installation command</summary>
+<summary><h3>Claude Code installation command</h3></summary>
 
 Give Claude Code this prompt:
 
@@ -34,7 +34,7 @@ Claude Code loads [personal skills](https://code.claude.com/docs/en/skills#choos
 
 Both agents should install the entire skill directory, including `SKILL.md`, `LICENSE`, `package.json`, `package-lock.json`, and `scripts/`.
 
-The skill currently supports **macOS**. The agent installs its tools when first used, so you do not need to set up Node.js or Chrome. First use needs internet access and permission to download and run software. Cached tools use several hundred megabytes of disk space and remain available for later runs unless you ask the agent to remove them. Linux and Windows setup is not yet supported.
+The skill currently supports **macOS**. The agent installs its tools when first used, so you do not need to set up Node.js or Chrome. First use needs internet access and permission to download and run software. Cached tools use several hundred megabytes of disk space and remain available for later runs unless you ask the agent to remove them. Linux and Windows setup is not yet supported. See [Agent permissions](docs/agent-permissions.md) for the access needed to install and run the skill.
 
 ## Use the skill
 
@@ -51,7 +51,7 @@ Use these parts to construct your prompt:
 Replace `{URL}` in either prompt; replace or omit the optional sentences.
 
 <details>
-<summary>Codex usage command</summary>
+<summary><h3>Codex usage command</h3></summary>
 
 > Use $accessibility-checker to scan `{URL}`. Save the report in `{REPORT_DIR}`. Highlight the top `{TOP_N}` priorities. Page context: `{PAGE_CONTEXT}`. When finished, `{CACHE_ACTION}`.
 
@@ -62,7 +62,7 @@ Example:
 </details>
 
 <details>
-<summary>Claude Code usage command</summary>
+<summary><h3>Claude Code usage command</h3></summary>
 
 > /accessibility-checker Scan `{URL}`. Save the report in `{REPORT_DIR}`. Highlight the top `{TOP_N}` priorities. Page context: `{PAGE_CONTEXT}`. When finished, `{CACHE_ACTION}`.
 
@@ -79,20 +79,6 @@ The agent runs the local axe tool, assesses the results, and renders the report.
 ## Understanding the results
 
 An automated scan can identify many issues, but it cannot establish WCAG conformance. The report distinguishes axe impact from the LLM's severity judgment and flags findings that need manual review.
-
-## Agent permissions
-
-The agent needs permission for these specific operations. Approval prompts and sandbox settings vary by agent; in Claude Code, review them with [`/permissions`](https://code.claude.com/docs/en/permissions).
-
-| Operation | Access needed | When |
-| --- | --- | --- |
-| Install the skill | Download from `github.com` (and possibly `codeload.github.com` for a GitHub archive); write the complete skill directory to the agent's skill location, such as `~/.codex/skills/accessibility-checker/` or `~/.claude/skills/accessibility-checker/`. | Once, or when updating the skill |
-| Run the scanner | Read the installed skill files; execute `bash` and the bundled scripts, `node`, `npm`, Chrome for Testing, and ChromeDriver. The launcher also calls macOS tools including `curl`, `tar`, `unzip`, `shasum`, and `awk`. | Each scan; downloads and installation occur only when a tool is missing from the cache |
-| Download runtime and tools | Make HTTPS requests to `nodejs.org` if a compatible Node.js runtime is unavailable, `registry.npmjs.org` when installing the locked npm packages, and `storage.googleapis.com` for Chrome for Testing and ChromeDriver unless both browser paths are supplied. | First use or a cache miss |
-| Open the page | Make HTTP(S) requests to the requested URL, including `localhost` or another loopback address, and to any origins used by that page's resources. | Each scan |
-| Save results | Write to `~/Library/Caches/accessibility-checker/` (or `ACCESSIBILITY_CHECKER_CACHE_DIR`) and the chosen report directory; read the resulting JSON to assess findings and render the report. The default report directory is `accessibility-reports/` in the current workspace. | Each scan; cache writes occur when installing tools |
-
-The automated scan does not require `sudo`, global npm installation, macOS Screen Recording, Accessibility control of the desktop, or Claude Code's browser integration. Cache deletion is needed only when you explicitly request it.
 
 ## Test
 
