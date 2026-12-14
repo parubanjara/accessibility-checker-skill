@@ -6,21 +6,39 @@ This repository contains a skill that scans **one web page** with Deque's local 
 
 - [Install the skill](#install-the-skill)
 - [Use the skill](#use-the-skill)
+- [Understanding the results](#understanding-the-results)
+- [Agent permissions](#agent-permissions)
 - [Test](#test)
 
 ## Install the skill
 
-In Codex, give this prompt:
+<details>
+<summary>Codex installation command</summary>
 
-> Use `$skill-installer` to install the `accessibility-checker` skill from `https://github.com/parubanjara/accessibility-checker-skills`, using the `accessibility-checker` directory in that repository. Tell me when the skill will be available.
+Give Codex this prompt:
 
-For another agent, ask it to install that same directory in its supported skill location. The installed directory should include `SKILL.md`, `LICENSE`, `package.json`, `package-lock.json`, and `scripts/`.
+> Use $skill-installer to install the `accessibility-checker` skill from `https://github.com/parubanjara/accessibility-checker-skills`, using the `accessibility-checker` directory in that repository. Tell me when the skill will be available.
+
+</details>
+
+<details>
+<summary>Claude Code installation command</summary>
+
+Give Claude Code this prompt:
+
+> Install the `accessibility-checker` directory from `https://github.com/parubanjara/accessibility-checker-skills` as a personal skill at `~/.claude/skills/accessibility-checker/`. Keep the entire directory, including its scripts and package files. Tell me when `/accessibility-checker` is available.
+
+Claude Code loads [personal skills](https://code.claude.com/docs/en/skills#choose-where-skills-load) from `~/.claude/skills/`.
+
+</details>
+
+Both agents should install the entire skill directory, including `SKILL.md`, `LICENSE`, `package.json`, `package-lock.json`, and `scripts/`.
 
 The skill currently supports **macOS**. The agent installs its tools when first used, so you do not need to set up Node.js or Chrome. First use needs internet access and permission to download and run software. Cached tools use several hundred megabytes of disk space and remain available for later runs unless you ask the agent to remove them. Linux and Windows setup is not yet supported.
 
 ## Use the skill
 
-After loading the `accessibility-checker` skill, use these parts to construct your prompt:
+Use these parts to construct your prompt:
 
 | Part | Placeholder | What to provide | Default |
 | --- | --- | --- | --- |
@@ -30,17 +48,51 @@ After loading the `accessibility-checker` skill, use these parts to construct yo
 | Page context | `{PAGE_CONTEXT}` | Page purpose, important user tasks, or a state to inspect. | No additional context |
 | Cache action | `{CACHE_ACTION}` | Keep cached tools, or ask the agent to remove them after the scan. | Keep cached tools |
 
-Prompt template (replace `{URL}` and either replace or omit each optional sentence):
+Replace `{URL}` in either prompt; replace or omit the optional sentences.
 
-> Load the `accessibility-checker` skill and scan `{URL}`. Save the report in `{REPORT_DIR}`. Highlight the top `{TOP_N}` priorities. Page context: `{PAGE_CONTEXT}`. Preserve axe's impact rating and add a reasoned LLM severity assessment for every finding. When finished, `{CACHE_ACTION}`. Give me the HTML report and raw JSON.
+<details>
+<summary>Codex usage command</summary>
 
-Example with values:
+> Use $accessibility-checker to scan `{URL}`. Save the report in `{REPORT_DIR}`. Highlight the top `{TOP_N}` priorities. Page context: `{PAGE_CONTEXT}`. When finished, `{CACHE_ACTION}`.
 
-> Load the accessibility-checker skill and scan `http://localhost:3000/checkout`. Save the report in `accessibility-reports/checkout-audit`. Highlight the top 6 priorities. This page's main task is completing a purchase. Preserve axe's impact rating and add your own reasoned severity assessment for every finding. Keep cached tools for later scans. Give me the HTML report and raw JSON.
+Example:
 
-The agent runs the local axe tool, assesses the results, and renders the report. The generated directory contains `axe-results.json`, `findings.json`, `assessment.json`, and `report.html`.
+> Use $accessibility-checker to scan `http://localhost:3000/checkout`. Save the report in `accessibility-reports/checkout-audit`. Highlight the top 6 priorities. This page's main task is completing a purchase. Keep cached tools for later scans.
+
+</details>
+
+<details>
+<summary>Claude Code usage command</summary>
+
+> /accessibility-checker Scan `{URL}`. Save the report in `{REPORT_DIR}`. Highlight the top `{TOP_N}` priorities. Page context: `{PAGE_CONTEXT}`. When finished, `{CACHE_ACTION}`.
+
+Example:
+
+> /accessibility-checker Scan `http://localhost:3000/checkout`. Save the report in `accessibility-reports/checkout-audit`. Highlight the top 6 priorities. This page's main task is completing a purchase. Keep cached tools for later scans.
+
+Claude Code uses [`/skill-name` to invoke a skill](https://code.claude.com/docs/en/skills). Enter the slash command at the start of the message.
+
+</details>
+
+The agent runs the local axe tool, assesses the results, and renders the report. By default, it gives you the HTML report and links to the raw JSON files: `axe-results.json`, `findings.json`, and `assessment.json`.
+
+## Understanding the results
 
 An automated scan can identify many issues, but it cannot establish WCAG conformance. The report distinguishes axe impact from the LLM's severity judgment and flags findings that need manual review.
+
+## Agent permissions
+
+The agent needs permission for these specific operations. Approval prompts and sandbox settings vary by agent; in Claude Code, review them with [`/permissions`](https://code.claude.com/docs/en/permissions).
+
+| Operation | Access needed | When |
+| --- | --- | --- |
+| Install the skill | Download from `github.com` (and possibly `codeload.github.com` for a GitHub archive); write the complete skill directory to the agent's skill location, such as `~/.codex/skills/accessibility-checker/` or `~/.claude/skills/accessibility-checker/`. | Once, or when updating the skill |
+| Run the scanner | Read the installed skill files; execute `bash` and the bundled scripts, `node`, `npm`, Chrome for Testing, and ChromeDriver. The launcher also calls macOS tools including `curl`, `tar`, `unzip`, `shasum`, and `awk`. | Each scan; downloads and installation occur only when a tool is missing from the cache |
+| Download runtime and tools | Make HTTPS requests to `nodejs.org` if a compatible Node.js runtime is unavailable, `registry.npmjs.org` when installing the locked npm packages, and `storage.googleapis.com` for Chrome for Testing and ChromeDriver unless both browser paths are supplied. | First use or a cache miss |
+| Open the page | Make HTTP(S) requests to the requested URL, including `localhost` or another loopback address, and to any origins used by that page's resources. | Each scan |
+| Save results | Write to `~/Library/Caches/accessibility-checker/` (or `ACCESSIBILITY_CHECKER_CACHE_DIR`) and the chosen report directory; read the resulting JSON to assess findings and render the report. The default report directory is `accessibility-reports/` in the current workspace. | Each scan; cache writes occur when installing tools |
+
+The automated scan does not require `sudo`, global npm installation, macOS Screen Recording, Accessibility control of the desktop, or Claude Code's browser integration. Cache deletion is needed only when you explicitly request it.
 
 ## Test
 

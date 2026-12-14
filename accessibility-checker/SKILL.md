@@ -47,6 +47,6 @@ For a large result set, assess findings in batches, then assign one global ranki
 
 ## Report
 
-Run `bash "$SKILL_DIR/scripts/run.sh" --render REPORT_DIR [TOP_COUNT]`. `TOP_COUNT` defaults to **10**. The renderer requires an assessment for every item and writes `report.html` beside the JSON files. Provide the report path and a brief summary to the user. If there are no findings, use `{"summary":"...","items":[]}` and still render the report.
+Run `bash "$SKILL_DIR/scripts/run.sh" --render REPORT_DIR [TOP_COUNT]`. `TOP_COUNT` defaults to **10**. The renderer requires an assessment for every item and writes `report.html` beside the JSON files. By default, provide the user with a brief summary and links to `report.html`, `axe-results.json`, `findings.json`, and `assessment.json`. Do not paste the full JSON into the reply unless requested. If there are no findings, use `{"summary":"...","items":[]}` and still render the report.
 
 The HTML report includes the LLM evaluation, top priorities, every finding, both ratings, WCAG tags, affected elements, fixes, review items, scan details, and links to the saved JSON. Automated checks and LLM reasoning do not establish WCAG conformance; manual testing remains necessary.
