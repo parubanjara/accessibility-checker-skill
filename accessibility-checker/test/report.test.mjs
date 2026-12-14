@@ -132,7 +132,6 @@ test('scans an actual local mock page with axe and saves JSON', async (t) => {
     t.after(() => rm(env.ACCESSIBILITY_CHECKER_CACHE_DIR, { recursive: true, force: true }));
   }
   const scan = await runCommand(launcherProgram, launcherArgs(url, dir), env);
-  assert.equal(scan.code, 0, scan.stderr);
   const cache = env.ACCESSIBILITY_CHECKER_CACHE_DIR || defaultCacheRoot();
   const browserCache = join(cache, 'browser');
   const platform = detectBrowserPlatform();
@@ -148,6 +147,11 @@ test('scans an actual local mock page with axe and saves JSON', async (t) => {
       driver = join(legacy, `chromedriver-${macPlatform}`, 'chromedriver');
     } catch { /* New installations use the Puppeteer cache layout. */ }
   }
+  if (scan.code !== 0 && process.platform === 'linux') {
+    const preflight = await runCommand(chrome, ['--headless', '--disable-gpu', '--dump-dom', 'about:blank'], env);
+    assert.equal(scan.code, 0, `${scan.stderr}\nChrome preflight (exit ${preflight.code}): ${preflight.stderr}`);
+  }
+  assert.equal(scan.code, 0, scan.stderr);
   const before = [await stat(chrome), await stat(driver)];
   const prepareEnv = { ...env };
   if (process.platform !== 'win32') {

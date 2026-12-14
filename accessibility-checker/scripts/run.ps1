@@ -47,7 +47,14 @@ if (-not $nodeBin) {
     $line = Get-Content -LiteralPath $checksums | Where-Object { $_ -match ('^([0-9a-fA-F]{64})\s+' + [regex]::Escape("$nodeName.zip") + '$') } | Select-Object -First 1
     if (-not $line) { throw 'Node.js archive is missing from the published SHA-256 checksums.' }
     $expected = ($line -split '\s+')[0].ToLowerInvariant()
-    $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+    $stream = [System.IO.File]::OpenRead($archive)
+    $hasher = [System.Security.Cryptography.SHA256]::Create()
+    try {
+      $actual = [System.BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+    } finally {
+      $stream.Dispose()
+      $hasher.Dispose()
+    }
     if ($actual -ne $expected) { throw 'Node.js download failed SHA-256 verification.' }
     Expand-Archive -LiteralPath $archive -DestinationPath $nodeHome -Force
     Remove-Item -LiteralPath $archive, $checksums -Force
