@@ -12,7 +12,7 @@ This repository contains a skill that scans **one web page** with Deque's local 
 
 Once this repository is published on GitHub, give your agent this instruction:
 
-> Install the `accessibility-checker` skill from `https://github.com/parubanjara/accessibility-checker-skills`. The skill is in `skills/accessibility-checker`. Use this agent's supported skill installation location, and tell me when it is ready.
+> Install the `accessibility-checker` skill from `https://github.com/parubanjara/accessibility-checker-skills`. The skill is in `accessibility-checker`. Use this agent's supported skill installation location, and tell me when it is ready.
 
 The agent should install the entire skill directory, including `SKILL.md`, `LICENSE`, `package.json`, `package-lock.json`, and `scripts/`. The installation location varies by agent.
 
