@@ -5,16 +5,14 @@ This repository contains a skill that scans **one web page** with Deque's local 
 ## Table of contents
 
 - [Install the skill](#install-the-skill)
+  - [What's included](#whats-included)
 - [Use the skill](#use-the-skill)
 - [Understanding the results](#understanding-the-results)
+- [Requirements](docs/requirements.md)
 - [Agent permissions](docs/agent-permissions.md)
 - [Test](#test)
 
 ## Install the skill
-
-Both agents should install the entire skill directory, including `SKILL.md`, `LICENSE`, `package.json`, `package-lock.json`, and `scripts/`.
-
-The skill supports **macOS and Linux on x64 or ARM64**, and **Windows on x64**. The agent installs its tools when first used, so you do not need to set up Node.js or Chrome. First use needs internet access and permission to download and run software. Linux needs the system libraries required by Chrome; if they are missing, the agent reports the blocker. Cached tools use several hundred megabytes of disk space and remain available for later runs unless you ask the agent to remove them. See [Agent permissions](docs/agent-permissions.md) for the access needed to install and run the skill.
 
 ### Codex
 
@@ -29,6 +27,17 @@ Give Claude Code this prompt:
 > Install the `accessibility-checker` directory from `https://github.com/parubanjara/accessibility-checker-skill` as a personal skill at `~/.claude/skills/accessibility-checker/`. Keep the entire directory, including its scripts and package files. Tell me when `/accessibility-checker` is available.
 
 Claude Code loads [personal skills](https://code.claude.com/docs/en/skills#choose-where-skills-load) from `~/.claude/skills/`.
+
+### What's included
+
+| Item | Purpose |
+| --- | --- |
+| Installation | The agent installs the complete skill directory and sets up its tools when first used. |
+| `SKILL.md` | Instructions the agent follows to scan and assess a page. |
+| `scripts/` | Launchers, setup, scanning, and report rendering. |
+| `package.json` and `package-lock.json` | Pinned npm dependencies. |
+| `LICENSE` | MIT license for the installed skill. |
+| [Requirements](docs/requirements.md) | Supported platforms and setup needs. |
 
 ## Use the skill
 
