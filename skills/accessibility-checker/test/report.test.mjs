@@ -1,0 +1,168 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, mkdtemp, rm, writeFile, chmod, mkdir } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { spawn } from 'node:child_process';
+import { homedir, tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { stat } from 'node:fs/promises';
+import { normalizeResults } from '../scripts/findings.mjs';
+import { renderReport, validateAssessment } from '../scripts/render.mjs';
+import { validateUrl } from '../scripts/scan.mjs';
+
+const fixturePath = fileURLToPath(new URL('./mock-page.html', import.meta.url));
+
+async function runCommand(program, args, env = process.env) {
+  return new Promise((done, fail) => {
+    const child = spawn(program, args, { env });
+    let stdout = ''; let stderr = '';
+    child.stdout.on('data', (data) => { stdout += data; });
+    child.stderr.on('data', (data) => { stderr += data; });
+    child.on('error', fail);
+    child.on('close', (code) => done({ code, stdout, stderr }));
+  });
+}
+
+test('verifies a downloaded Node archive against the published checksum', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'accessibility-checksum-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const archive = join(dir, 'node-test.tar.xz');
+  const checksums = join(dir, 'SHASUMS256.txt');
+  const data = 'test archive content';
+  await writeFile(archive, data);
+  const hash = createHash('sha256').update(data).digest('hex');
+  await writeFile(checksums, `${hash}  node-test.tar.xz\n`);
+  const verifier = fileURLToPath(new URL('../scripts/verify-node.sh', import.meta.url));
+  assert.equal((await runCommand('bash', [verifier, archive, checksums])).code, 0);
+  await writeFile(archive, 'tampered');
+  const bad = await runCommand('bash', [verifier, archive, checksums]);
+  assert.equal(bad.code, 1);
+  assert.match(bad.stderr, /SHA-256 verification/);
+});
+
+test('rejects a browser and driver version mismatch', async (t) => {
+  if (process.platform !== 'darwin') { t.skip('macOS launcher test'); return; }
+  const dir = await mkdtemp(join(tmpdir(), 'accessibility-browser-version-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const chrome = join(dir, 'chrome');
+  const driver = join(dir, 'chromedriver');
+  await writeFile(chrome, '#!/bin/sh\necho "Google Chrome for Testing 159.0.8154.59"\n');
+  await writeFile(driver, '#!/bin/sh\necho "ChromeDriver 158.0.0.0"\n');
+  await Promise.all([chmod(chrome, 0o755), chmod(driver, 0o755)]);
+  const launcher = fileURLToPath(new URL('../scripts/run.sh', import.meta.url));
+  const result = await runCommand('bash', [launcher, '--prepare'], {
+    ...process.env, AXE_CHROME_PATH: chrome, AXE_CHROMEDRIVER_PATH: driver
+  });
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /version mismatch/);
+});
+
+test('accepts one web URL and rejects other schemes', () => {
+  assert.equal(validateUrl('http://localhost:8080/test'), 'http://localhost:8080/test');
+  assert.throws(() => validateUrl('file:///tmp/page.html'), /Only http/);
+  assert.throws(() => validateUrl('not-a-url'), /absolute/);
+});
+
+test('normalizes rule results per affected element', () => {
+  const result = normalizeResults({
+    url: 'https://example.test/', timestamp: '2026-01-01',
+    violations: [{ id: 'image-alt', help: 'Images need text', impact: 'critical', tags: ['wcag111'],
+      nodes: [{ target: ['img'], html: '<img>', impact: 'serious', failureSummary: 'Add alt' }] }],
+    incomplete: [], passes: []
+  });
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].axeImpact, 'serious');
+  assert.equal(result.findings[0].kind, 'violation');
+});
+
+test('requires a reasoned assessment for every finding', () => {
+  const manifest = { findings: [{ id: 'a' }, { id: 'b' }] };
+  assert.throws(() => validateAssessment(manifest, {
+    summary: '', items: [{ id: 'a', severity: 'Serious', reason: 'Blocked flow', fix: 'Label it', rank: 1 }]
+  }), /Assess every finding/);
+});
+
+test('uses axe impact levels for the LLM rating', () => {
+  assert.throws(() => validateAssessment({ findings: [{ id: 'a' }] }, {
+    summary: 'Summary', items: [{ id: 'a', severity: 'High', reason: 'Blocked flow', fix: 'Label it', rank: 1 }]
+  }), /Invalid LLM severity/);
+});
+
+test('renders supplied page content as text and separates ratings', () => {
+  const manifest = {
+    url: 'https://example.test/?q=<script>', timestamp: '2026-01-01', testEngine: { name: 'axe', version: '4' },
+    counts: { violations: 1, violationElements: 1, needsReviewElements: 0, passedRules: 0 },
+    findings: [{ id: 'violation:0:0', kind: 'violation', ruleId: 'image-alt', description: '<script>alert(1)</script>',
+      axeImpact: 'serious', tags: ['wcag111'], helpUrl: 'javascript:alert(1)', target: ['img'],
+      html: '<img src=x>', failureSummary: 'Add alt', checks: [] }]
+  };
+  const assessment = { summary: 'Summary', items: [{ id: 'violation:0:0', severity: 'Serious',
+    reason: 'Image conveys content', fix: 'Add meaningful alt', rank: 1 }] };
+  const html = renderReport(manifest, assessment);
+  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>/);
+  assert.doesNotMatch(html, /href="javascript:/);
+  assert.match(html, /LLM severity:<\/strong> Serious/);
+  assert.match(html, /Axe impact:<\/strong> serious/);
+});
+
+test('scans an actual local mock page with axe and saves JSON', async (t) => {
+  if (process.platform !== 'darwin') { t.skip('Managed browser setup currently supports macOS.'); return; }
+  const page = await readFile(fixturePath);
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    response.end(page);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const dir = await mkdtemp(join(tmpdir(), 'accessibility-checker-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const launcher = fileURLToPath(new URL('../scripts/run.sh', import.meta.url));
+  const env = { ...process.env, ACCESSIBILITY_CHECKER_FORCE_PRIVATE_NODE: '1' };
+  if (process.env.ACCESSIBILITY_CHECKER_FRESH_BOOTSTRAP_TEST === '1') {
+    env.ACCESSIBILITY_CHECKER_CACHE_DIR = await mkdtemp(join(tmpdir(), 'accessibility-bootstrap-'));
+    t.after(() => rm(env.ACCESSIBILITY_CHECKER_CACHE_DIR, { recursive: true, force: true }));
+  }
+  const scan = await runCommand('bash', [launcher, url, dir], env);
+  assert.equal(scan.code, 0, scan.stderr);
+  const cache = env.ACCESSIBILITY_CHECKER_CACHE_DIR || join(homedir(), 'Library', 'Caches', 'accessibility-checker');
+  const platform = process.arch === 'arm64' ? 'mac-arm64' : 'mac-x64';
+  const browser = join(cache, 'browser', '159.0.8154.59', platform);
+  const chrome = join(browser, `chrome-${platform}`, 'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing');
+  const driver = join(browser, `chromedriver-${platform}`, 'chromedriver');
+  const before = [await stat(chrome), await stat(driver)];
+  const offlineBin = join(dir, 'offline-bin');
+  await mkdir(offlineBin);
+  const offlineCurl = join(offlineBin, 'curl');
+  await writeFile(offlineCurl, '#!/bin/sh\necho "Unexpected download" >&2\nexit 99\n');
+  await chmod(offlineCurl, 0o755);
+  const prepareAgain = await runCommand('bash', [launcher, '--prepare'], {
+    ...env, PATH: `${offlineBin}:${env.PATH}`
+  });
+  assert.equal(prepareAgain.code, 0, prepareAgain.stderr);
+  assert.doesNotMatch(prepareAgain.stderr, /Unexpected download/);
+  const after = [await stat(chrome), await stat(driver)];
+  assert.deepEqual(after.map((item) => item.mtimeMs), before.map((item) => item.mtimeMs));
+  const manifest = JSON.parse(await readFile(join(dir, 'findings.json'), 'utf8'));
+  assert.equal(manifest.url, url);
+  assert.ok(manifest.findings.some((finding) => finding.ruleId === 'image-alt'));
+  assert.ok(manifest.findings.some((finding) => finding.ruleId === 'button-name'));
+  assert.ok(Array.isArray(JSON.parse(await readFile(join(dir, 'axe-results.json'), 'utf8'))));
+  const assessment = {
+    summary: 'The mock page has unlabeled controls and an image without alternative text.',
+    items: manifest.findings.map((finding, index) => ({
+      id: finding.id, severity: 'Serious', reason: 'The element may be unusable with assistive technology.',
+      fix: 'Provide an accessible name or text alternative.', rank: index + 1
+    }))
+  };
+  await writeFile(join(dir, 'assessment.json'), JSON.stringify(assessment));
+  const render = await runCommand('bash', [launcher, '--render', dir], env);
+  assert.equal(render.code, 0, render.stderr);
+  const html = await readFile(join(dir, 'report.html'), 'utf8');
+  assert.match(html, /Top \d+ priorities/);
+  assert.match(html, /image-alt/);
+  assert.match(html, /button-name/);
+});
