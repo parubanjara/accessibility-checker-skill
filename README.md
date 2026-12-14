@@ -1,6 +1,6 @@
 # Accessibility Checker Skill
 
-This repository contains a skill that scans **one web page** with Deque's local `@axe-core/cli` and creates a standalone HTML accessibility report. It preserves axe's JSON results and adds a separate, reasoned LLM severity assessment for every reported element using axe's impact levels. The default summary highlights the **top 10** priorities. The project uses [WCAG 2.1](https://www.w3.org/TR/WCAG21/) as its reference.
+This repository contains a skill that scans **one web page** with Deque's local `@axe-core/cli` and creates a standalone HTML accessibility report. It preserves axe's JSON results and adds a separate, **reasoned LLM severity assessment** for every reported element using axe's impact levels. The default summary highlights the **top 10** priorities. The project uses [WCAG 2.1](https://www.w3.org/TR/WCAG21/) as its reference.
 
 ## Table of contents
 
@@ -30,26 +30,28 @@ Claude Code loads [personal skills](https://code.claude.com/docs/en/skills#choos
 
 ### What's included
 
-| Item | Purpose |
-| --- | --- |
-| Installation | The agent installs the complete skill directory and sets up its tools when first used. |
-| `SKILL.md` | Instructions the agent follows to scan and assess a page. |
-| `scripts/` | Launchers, setup, scanning, and report rendering. |
-| `package.json` and `package-lock.json` | Pinned npm dependencies. |
-| `LICENSE` | MIT license for the installed skill. |
-| [Requirements](docs/requirements.md) | Supported platforms and setup needs. |
+These files, steps, and guides support the installation:
+
+| Item                                   | Purpose                                                                                |
+| -------------------------------------- | -------------------------------------------------------------------------------------- |
+| Installation                           | The agent installs the complete skill directory and sets up its tools when first used. |
+| `SKILL.md`                             | Instructions the agent follows to scan and assess a page.                              |
+| `scripts/`                             | Launchers, setup, scanning, and report rendering.                                      |
+| `package.json` and `package-lock.json` | Pinned npm dependencies.                                                               |
+| `LICENSE`                              | MIT license for the installed skill.                                                   |
+| [Requirements](docs/requirements.md)   | Supported platforms and setup needs.                                                   |
 
 ## Use the skill
 
 Use these parts to construct your prompt:
 
-| Part | Placeholder | What to provide | Default |
-| --- | --- | --- | --- |
-| Page to scan | `{URL}` | One absolute `http://` or `https://` URL, including `localhost`. | Required |
-| Report location | `{REPORT_DIR}` | Directory for the HTML report and JSON files. | Timestamped folder in `accessibility-reports/` under the current workspace |
-| Priority count | `{TOP_N}` | Number of issues to highlight. | 10 |
-| Page context | `{PAGE_CONTEXT}` | Page purpose, important user tasks, or a state to inspect. | No additional context |
-| Cache action | `{CACHE_ACTION}` | Keep cached tools, or ask the agent to remove them after the scan. | Keep cached tools |
+| Part            | Placeholder      | What to provide                                                    | Default                                                                    |
+| --------------- | ---------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Page to scan    | `{URL}`          | One absolute `http://` or `https://` URL, including `localhost`.   | Required                                                                   |
+| Report location | `{REPORT_DIR}`   | Directory for the HTML report and JSON files.                      | Timestamped folder in `accessibility-reports/` under the current workspace |
+| Priority count  | `{TOP_N}`        | Number of issues to highlight.                                     | 10                                                                         |
+| Page context    | `{PAGE_CONTEXT}` | Page purpose, important user tasks, or a state to inspect.         | No additional context                                                      |
+| Cache action    | `{CACHE_ACTION}` | Keep cached tools, or ask the agent to remove them after the scan. | Keep cached tools                                                          |
 
 Replace `{URL}` in either prompt; replace or omit the optional sentences.
 
@@ -70,8 +72,6 @@ Example:
 Example:
 
 > /accessibility-checker Scan `http://localhost:3000/checkout`. Save the report in `accessibility-reports/checkout-audit`. Highlight the top 6 priorities. This page's main task is completing a purchase. Keep cached tools for later scans.
-
-Claude Code uses [`/skill-name` to invoke a skill](https://code.claude.com/docs/en/skills). Enter the slash command at the start of the message.
 
 ## Understanding the results
 
