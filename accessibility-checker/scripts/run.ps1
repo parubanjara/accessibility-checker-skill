@@ -56,7 +56,9 @@ if (-not $nodeBin) {
       $hasher.Dispose()
     }
     if ($actual -ne $expected) { throw 'Node.js download failed SHA-256 verification.' }
-    Expand-Archive -LiteralPath $archive -DestinationPath $nodeHome -Force
+    $extractedNode = Join-Path $nodeHome $nodeName
+    if (Test-Path -LiteralPath $extractedNode) { Remove-Item -LiteralPath $extractedNode -Recurse -Force }
+    Expand-Archive -LiteralPath $archive -DestinationPath $nodeHome
     Remove-Item -LiteralPath $archive, $checksums -Force
   }
 }

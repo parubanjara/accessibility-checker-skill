@@ -28,6 +28,7 @@ export async function runScan(url, outputDir, axeBin) {
     const driverPath = process.env.AXE_CHROMEDRIVER_PATH || join(installedDir, 'node_modules', 'chromedriver', 'lib', 'chromedriver', 'chromedriver');
     const args = ['--stdout', '--chromedriver-path', driverPath];
     if (process.env.AXE_CHROME_PATH) args.push('--chrome-path', process.env.AXE_CHROME_PATH);
+    if (process.env.ACCESSIBILITY_CHECKER_CHROME_NO_SANDBOX === '1') args.push('--chrome-options', 'no-sandbox');
     args.push(checkedUrl);
     const child = spawn(axeBin ? executable : process.execPath, axeBin ? args : [executable, ...args], {
       cwd: installedDir, windowsHide: true

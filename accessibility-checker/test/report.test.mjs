@@ -148,7 +148,9 @@ test('scans an actual local mock page with axe and saves JSON', async (t) => {
     } catch { /* New installations use the Puppeteer cache layout. */ }
   }
   if (scan.code !== 0 && process.platform === 'linux') {
-    const preflight = await runCommand(chrome, ['--headless', '--disable-gpu', '--dump-dom', 'about:blank'], env);
+    const chromeArgs = ['--headless', '--disable-gpu', '--dump-dom', 'about:blank'];
+    if (env.ACCESSIBILITY_CHECKER_CHROME_NO_SANDBOX === '1') chromeArgs.push('--no-sandbox');
+    const preflight = await runCommand(chrome, chromeArgs, env);
     assert.equal(scan.code, 0, `${scan.stderr}\nChrome preflight (exit ${preflight.code}): ${preflight.stderr}`);
   }
   assert.equal(scan.code, 0, scan.stderr);
