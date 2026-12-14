@@ -14,7 +14,7 @@ This repository contains a skill that scans **one web page** with Deque's local 
 
 Both agents should install the entire skill directory, including `SKILL.md`, `LICENSE`, `package.json`, `package-lock.json`, and `scripts/`.
 
-The skill currently supports **macOS**. The agent installs its tools when first used, so you do not need to set up Node.js or Chrome. First use needs internet access and permission to download and run software. Cached tools use several hundred megabytes of disk space and remain available for later runs unless you ask the agent to remove them. Linux and Windows setup is not yet supported. See [Agent permissions](docs/agent-permissions.md) for the access needed to install and run the skill.
+The skill supports **macOS and Linux on x64 or ARM64**, and **Windows on x64**. The agent installs its tools when first used, so you do not need to set up Node.js or Chrome. First use needs internet access and permission to download and run software. Linux needs the system libraries required by Chrome; if they are missing, the agent reports the blocker. Cached tools use several hundred megabytes of disk space and remain available for later runs unless you ask the agent to remove them. See [Agent permissions](docs/agent-permissions.md) for the access needed to install and run the skill.
 
 ### Codex
 

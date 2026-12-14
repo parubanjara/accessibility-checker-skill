@@ -1,0 +1,22 @@
+name: Cross-platform checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix accessibility-checker --no-audit --no-fund
+      - run: npm test --prefix accessibility-checker
+        env:
+          ACCESSIBILITY_CHECKER_FRESH_BOOTSTRAP_TEST: '1'

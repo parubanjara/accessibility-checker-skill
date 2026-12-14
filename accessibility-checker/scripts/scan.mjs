@@ -23,13 +23,15 @@ export async function runScan(url, outputDir, axeBin) {
   const targetDir = resolve(outputDir || defaultOutputDir());
   await mkdir(targetDir, { recursive: true });
   const installedDir = axeBin ? skillDir : await ensureTools();
-  const executable = axeBin || join(installedDir, 'node_modules', '.bin', 'axe');
+  const executable = axeBin || join(installedDir, 'node_modules', '@axe-core', 'cli', 'dist', 'src', 'bin', 'cli.js');
   const output = await new Promise((resolveRun, rejectRun) => {
     const driverPath = process.env.AXE_CHROMEDRIVER_PATH || join(installedDir, 'node_modules', 'chromedriver', 'lib', 'chromedriver', 'chromedriver');
     const args = ['--stdout', '--chromedriver-path', driverPath];
     if (process.env.AXE_CHROME_PATH) args.push('--chrome-path', process.env.AXE_CHROME_PATH);
     args.push(checkedUrl);
-    const child = spawn(executable, args, { cwd: installedDir });
+    const child = spawn(axeBin ? executable : process.execPath, axeBin ? args : [executable, ...args], {
+      cwd: installedDir, windowsHide: true
+    });
     let stdout = '';
     let stderr = '';
     child.stdout.on('data', (chunk) => { stdout += chunk; });

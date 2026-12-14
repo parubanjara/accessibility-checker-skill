@@ -3,16 +3,23 @@ import assert from 'node:assert/strict';
 import { readFile, mkdtemp, rm, writeFile, chmod, mkdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
-import { homedir, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { stat } from 'node:fs/promises';
+import { Browser, computeExecutablePath, detectBrowserPlatform } from '@puppeteer/browsers';
 import { normalizeResults } from '../scripts/findings.mjs';
+import { defaultCacheRoot } from '../scripts/runner.mjs';
 import { renderReport, validateAssessment } from '../scripts/render.mjs';
 import { validateUrl } from '../scripts/scan.mjs';
 
 const fixturePath = fileURLToPath(new URL('./mock-page.html', import.meta.url));
+const launcher = fileURLToPath(new URL(process.platform === 'win32' ? '../scripts/run.ps1' : '../scripts/run.sh', import.meta.url));
+const launcherProgram = process.platform === 'win32' ? 'powershell.exe' : 'bash';
+const launcherArgs = (...args) => process.platform === 'win32'
+  ? ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', launcher, ...args]
+  : [launcher, ...args];
 
 async function runCommand(program, args, env = process.env) {
   return new Promise((done, fail) => {
@@ -26,6 +33,7 @@ async function runCommand(program, args, env = process.env) {
 }
 
 test('verifies a downloaded Node archive against the published checksum', async (t) => {
+  if (process.platform === 'win32') { t.skip('PowerShell verifies the Windows Node archive during fresh bootstrap.'); return; }
   const dir = await mkdtemp(join(tmpdir(), 'accessibility-checksum-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const archive = join(dir, 'node-test.tar.xz');
@@ -43,7 +51,7 @@ test('verifies a downloaded Node archive against the published checksum', async 
 });
 
 test('rejects a browser and driver version mismatch', async (t) => {
-  if (process.platform !== 'darwin') { t.skip('macOS launcher test'); return; }
+  if (process.platform === 'win32') { t.skip('The executable mock uses POSIX shell.'); return; }
   const dir = await mkdtemp(join(tmpdir(), 'accessibility-browser-version-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const chrome = join(dir, 'chrome');
@@ -51,8 +59,7 @@ test('rejects a browser and driver version mismatch', async (t) => {
   await writeFile(chrome, '#!/bin/sh\necho "Google Chrome for Testing 159.0.8154.59"\n');
   await writeFile(driver, '#!/bin/sh\necho "ChromeDriver 158.0.0.0"\n');
   await Promise.all([chmod(chrome, 0o755), chmod(driver, 0o755)]);
-  const launcher = fileURLToPath(new URL('../scripts/run.sh', import.meta.url));
-  const result = await runCommand('bash', [launcher, '--prepare'], {
+  const result = await runCommand(launcherProgram, launcherArgs('--prepare'), {
     ...process.env, AXE_CHROME_PATH: chrome, AXE_CHROMEDRIVER_PATH: driver
   });
   assert.equal(result.code, 1);
@@ -109,7 +116,6 @@ test('renders supplied page content as text and separates ratings', () => {
 });
 
 test('scans an actual local mock page with axe and saves JSON', async (t) => {
-  if (process.platform !== 'darwin') { t.skip('Managed browser setup currently supports macOS.'); return; }
   const page = await readFile(fixturePath);
   const server = createServer((_request, response) => {
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
@@ -120,28 +126,39 @@ test('scans an actual local mock page with axe and saves JSON', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'accessibility-checker-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const url = `http://127.0.0.1:${server.address().port}/`;
-  const launcher = fileURLToPath(new URL('../scripts/run.sh', import.meta.url));
   const env = { ...process.env, ACCESSIBILITY_CHECKER_FORCE_PRIVATE_NODE: '1' };
   if (process.env.ACCESSIBILITY_CHECKER_FRESH_BOOTSTRAP_TEST === '1') {
     env.ACCESSIBILITY_CHECKER_CACHE_DIR = await mkdtemp(join(tmpdir(), 'accessibility-bootstrap-'));
     t.after(() => rm(env.ACCESSIBILITY_CHECKER_CACHE_DIR, { recursive: true, force: true }));
   }
-  const scan = await runCommand('bash', [launcher, url, dir], env);
+  const scan = await runCommand(launcherProgram, launcherArgs(url, dir), env);
   assert.equal(scan.code, 0, scan.stderr);
-  const cache = env.ACCESSIBILITY_CHECKER_CACHE_DIR || join(homedir(), 'Library', 'Caches', 'accessibility-checker');
-  const platform = process.arch === 'arm64' ? 'mac-arm64' : 'mac-x64';
-  const browser = join(cache, 'browser', '159.0.8154.59', platform);
-  const chrome = join(browser, `chrome-${platform}`, 'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing');
-  const driver = join(browser, `chromedriver-${platform}`, 'chromedriver');
+  const cache = env.ACCESSIBILITY_CHECKER_CACHE_DIR || defaultCacheRoot();
+  const browserCache = join(cache, 'browser');
+  const platform = detectBrowserPlatform();
+  let chrome = computeExecutablePath({ browser: Browser.CHROME, buildId: '159.0.8154.59', platform, cacheDir: browserCache });
+  let driver = computeExecutablePath({ browser: Browser.CHROMEDRIVER, buildId: '159.0.8154.59', platform, cacheDir: browserCache });
+  if (process.platform === 'darwin' && !process.env.ACCESSIBILITY_CHECKER_FRESH_BOOTSTRAP_TEST) {
+    const macPlatform = process.arch === 'arm64' ? 'mac-arm64' : 'mac-x64';
+    const legacy = join(browserCache, '159.0.8154.59', macPlatform);
+    const legacyChrome = join(legacy, `chrome-${macPlatform}`, 'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing');
+    try {
+      await stat(legacyChrome);
+      chrome = legacyChrome;
+      driver = join(legacy, `chromedriver-${macPlatform}`, 'chromedriver');
+    } catch { /* New installations use the Puppeteer cache layout. */ }
+  }
   const before = [await stat(chrome), await stat(driver)];
-  const offlineBin = join(dir, 'offline-bin');
-  await mkdir(offlineBin);
-  const offlineCurl = join(offlineBin, 'curl');
-  await writeFile(offlineCurl, '#!/bin/sh\necho "Unexpected download" >&2\nexit 99\n');
-  await chmod(offlineCurl, 0o755);
-  const prepareAgain = await runCommand('bash', [launcher, '--prepare'], {
-    ...env, PATH: `${offlineBin}:${env.PATH}`
-  });
+  const prepareEnv = { ...env };
+  if (process.platform !== 'win32') {
+    const offlineBin = join(dir, 'offline-bin');
+    await mkdir(offlineBin);
+    const offlineCurl = join(offlineBin, 'curl');
+    await writeFile(offlineCurl, '#!/bin/sh\necho "Unexpected download" >&2\nexit 99\n');
+    await chmod(offlineCurl, 0o755);
+    prepareEnv.PATH = `${offlineBin}:${env.PATH}`;
+  }
+  const prepareAgain = await runCommand(launcherProgram, launcherArgs('--prepare'), prepareEnv);
   assert.equal(prepareAgain.code, 0, prepareAgain.stderr);
   assert.doesNotMatch(prepareAgain.stderr, /Unexpected download/);
   const after = [await stat(chrome), await stat(driver)];
@@ -159,7 +176,7 @@ test('scans an actual local mock page with axe and saves JSON', async (t) => {
     }))
   };
   await writeFile(join(dir, 'assessment.json'), JSON.stringify(assessment));
-  const render = await runCommand('bash', [launcher, '--render', dir], env);
+  const render = await runCommand(launcherProgram, launcherArgs('--render', dir), env);
   assert.equal(render.code, 0, render.stderr);
   const html = await readFile(join(dir, 'report.html'), 'utf8');
   assert.match(html, /Top \d+ priorities/);
