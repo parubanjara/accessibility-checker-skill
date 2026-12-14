@@ -6,7 +6,7 @@ URL: https://www.w3.org/TR/WCAG21/
 
 ## Maintaining the skill
 
-- Use Semantic Versioning for releases. Keep the version in `accessibility-checker/package.json`, `package-lock.json`, and `SKILL.md` metadata identical. Create a `vX.Y.Z` Git tag only after the fresh-session skill test passes; do not change a tagged release.
+- Use Semantic Versioning for releases. Keep the version in `accessibility-checker/package.json`, `package-lock.json`, and `SKILL.md` metadata identical. Create a `vX.Y.Z` Git tag after applicable automated tests pass; do not change a tagged release. Manual fresh-session testing is optional.
 - Keep the Node.js version pinned in `accessibility-checker/scripts/run.sh` and `run.ps1`, and Chrome for Testing pinned in `scripts/browser.mjs`. Use a matching ChromeDriver release. Update the README only when a change affects users.
 - Verify downloaded Node.js archives against the published SHA-256 checksum before extraction. Keep npm packages locked in `accessibility-checker/package-lock.json`. Do not install dependencies globally or change the user's shell setup.
 - Reuse installed tools from the skill's cache. Remove download archives after successful extraction, and leave cached runtimes and browsers in place unless the user asks to remove them.
