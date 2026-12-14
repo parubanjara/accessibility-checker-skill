@@ -20,13 +20,13 @@ The skill supports **macOS and Linux on x64 or ARM64**, and **Windows on x64**. 
 
 Give Codex this prompt:
 
-> Use $skill-installer to install the `accessibility-checker` skill from `https://github.com/parubanjara/accessibility-checker-skills`, using the `accessibility-checker` directory in that repository. Tell me when the skill will be available.
+> Use $skill-installer to install the `accessibility-checker` skill from `https://github.com/parubanjara/accessibility-checker-skill`, using the `accessibility-checker` directory in that repository. Tell me when the skill will be available.
 
 ### Claude Code
 
 Give Claude Code this prompt:
 
-> Install the `accessibility-checker` directory from `https://github.com/parubanjara/accessibility-checker-skills` as a personal skill at `~/.claude/skills/accessibility-checker/`. Keep the entire directory, including its scripts and package files. Tell me when `/accessibility-checker` is available.
+> Install the `accessibility-checker` directory from `https://github.com/parubanjara/accessibility-checker-skill` as a personal skill at `~/.claude/skills/accessibility-checker/`. Keep the entire directory, including its scripts and package files. Tell me when `/accessibility-checker` is available.
 
 Claude Code loads [personal skills](https://code.claude.com/docs/en/skills#choose-where-skills-load) from `~/.claude/skills/`.
 

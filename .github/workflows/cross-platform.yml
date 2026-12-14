@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        os: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -17,6 +17,6 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --prefix accessibility-checker --no-audit --no-fund
-      - run: npm test --prefix accessibility-checker
+      - run: node .github/scripts/ci-test.mjs
         env:
           ACCESSIBILITY_CHECKER_FRESH_BOOTSTRAP_TEST: '1'
