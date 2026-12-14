@@ -58,7 +58,8 @@ if (-not $nodeBin) {
     if ($actual -ne $expected) { throw 'Node.js download failed SHA-256 verification.' }
     $extractedNode = Join-Path $nodeHome $nodeName
     if (Test-Path -LiteralPath $extractedNode) { Remove-Item -LiteralPath $extractedNode -Recurse -Force }
-    Expand-Archive -LiteralPath $archive -DestinationPath $nodeHome
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($archive, $nodeHome)
     Remove-Item -LiteralPath $archive, $checksums -Force
   }
 }
