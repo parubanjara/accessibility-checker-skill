@@ -7,10 +7,10 @@ This project uses [WCAG 2.1](https://www.w3.org/TR/WCAG21/) as its reference.
 ## Example report
 
 <a href="https://parubanjara.github.io/repos/accessibility-checker-skill/report.html">
-  <img src="images/preview_600x844.jpg" alt="Example accessibility report with scan results, LLM evaluation, and a priority table comparing axe impact with LLM severity" width="300" align="right" hspace="10">
+  <img src="images/preview_600x844.jpg" alt="Example accessibility report with scan results, LLM evaluation, and a priority table comparing Axe impact with LLM severity" width="300" align="right" hspace="10">
 </a>
 
-[Explore the LSA homepage accessibility report](https://parubanjara.github.io/repos/accessibility-checker-skill/report.html). It shows the top five priorities in a table comparing axe impact, LLM severity, and a brief rationale. Each priority links to its full evidence, reasoning, and suggested fix.
+[Explore the LSA homepage accessibility report](https://parubanjara.github.io/repos/accessibility-checker-skill/report.html). It shows the top five priorities in a table comparing Axe impact, LLM severity, and a brief rationale. Each priority links to its full evidence, reasoning, and suggested fix.
 
 ## Table of contents
 
@@ -65,7 +65,7 @@ Use these parts to construct your prompt:
 
 Replace `{URL}` in either prompt; replace or omit the optional sentences.
 
-The agent runs the local axe tool, assesses the results, and renders the report. The priority table compares axe impact and LLM severity, includes a brief LLM rationale, and links each finding to its full detail below. By default, the agent gives you the HTML report and links to the raw JSON files: `axe-results.json`, `findings.json`, and `assessment.json`.
+The agent runs the local Axe tool, assesses the results, and renders the report. The priority table compares Axe impact and LLM severity, includes a brief LLM rationale, and links each finding to its full detail below. By default, the agent gives you the HTML report and links to the raw JSON files: `axe-results.json`, `findings.json`, and `assessment.json`.
 
 ### Codex
 
@@ -85,7 +85,7 @@ Example:
 
 ## Understanding the results
 
-An automated scan can identify many issues, but it cannot establish WCAG conformance. The report distinguishes axe impact from the LLM's severity judgment and flags findings that need manual review.
+An automated scan can identify many issues, but it cannot establish WCAG conformance. The report distinguishes Axe impact from the LLM's severity judgment and flags findings that need manual review.
 
 ## Test
 
