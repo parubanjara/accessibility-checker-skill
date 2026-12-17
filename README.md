@@ -2,8 +2,13 @@
 
 This repository contains a skill that scans **one web page** with Deque's local `@axe-core/cli` and creates a standalone HTML accessibility report. It preserves axe's JSON results and adds a separate, **reasoned LLM severity assessment** for every reported element using axe's impact levels. The default summary highlights the **top 10** priorities. The project uses [WCAG 2.1](https://www.w3.org/TR/WCAG21/) as its reference.
 
+## Example report
+
+[Explore the LSA homepage accessibility report](https://parubanjara.github.io/repos/accessibility-checker-skill/report.html). It shows the top five priorities in a table comparing axe impact, LLM severity, and a brief rationale. Each priority links to its full evidence, reasoning, and suggested fix.
+
 ## Table of contents
 
+- [Example report](#example-report)
 - [Install the skill](#install-the-skill)
   - [What's included](#whats-included)
 - [Use the skill](#use-the-skill)
