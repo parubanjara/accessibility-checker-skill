@@ -18,7 +18,7 @@ This project uses [WCAG 2.1](https://www.w3.org/TR/WCAG21/) as its reference.
 ## Example report
 
 <a href="https://parubanjara.github.io/repos/accessibility-checker-skill/report.html">
-  <img src="images/preview_600x844.jpg" alt="Example accessibility report with scan results, LLM evaluation, and a priority table comparing Axe impact with LLM severity" width="250" align="right" hspace="10">
+  <img src="images/preview_600x844.jpg" alt="Example accessibility report with scan results, LLM evaluation, and a priority table comparing Axe impact with LLM severity" width="270" align="right" hspace="10">
 </a>
 
 [Explore the LSA homepage accessibility report](https://parubanjara.github.io/repos/accessibility-checker-skill/report.html). It shows the top five priorities in a table comparing Axe impact, LLM severity, and a brief rationale. Each priority links to its full evidence, reasoning, and suggested fix.
