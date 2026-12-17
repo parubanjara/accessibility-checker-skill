@@ -1,16 +1,9 @@
 # Accessibility Checker Skill
 
-This repository contains an agent skill that you can use to evaluate the accessibility of a webpage.  It scans the page with Deque's `@axe-core/cli` and creates a standalone HTML accessibility report. It displays Axe's results along with a **reasoned LLM severity assessment** for every reported element, using Axe's impact levels.
+This repository contains an agent skill that you can use to evaluate the accessibility of a webpage. It scans the page with Deque's `@axe-core/cli` and creates a standalone HTML accessibility report. It displays Axe's results along with a **reasoned LLM severity assessment** for every reported element, using Axe's impact levels.
 
 This project uses [WCAG 2.1](https://www.w3.org/TR/WCAG21/) as its reference.
 
-## Example report
-
-<a href="https://parubanjara.github.io/repos/accessibility-checker-skill/report.html">
-  <img src="images/preview_600x844.jpg" alt="Example accessibility report with scan results, LLM evaluation, and a priority table comparing Axe impact with LLM severity" width="300" align="right" hspace="10">
-</a>
-
-[Explore the LSA homepage accessibility report](https://parubanjara.github.io/repos/accessibility-checker-skill/report.html). It shows the top five priorities in a table comparing Axe impact, LLM severity, and a brief rationale. Each priority links to its full evidence, reasoning, and suggested fix.
 
 ## Table of contents
 
@@ -21,6 +14,25 @@ This project uses [WCAG 2.1](https://www.w3.org/TR/WCAG21/) as its reference.
 - [Requirements](docs/requirements.md)
 - [Agent permissions](docs/agent-permissions.md)
 - [Test](#test)
+
+## Example report
+
+<a href="https://parubanjara.github.io/repos/accessibility-checker-skill/report.html">
+  <img src="images/preview_600x844.jpg" alt="Example accessibility report with scan results, LLM evaluation, and a priority table comparing Axe impact with LLM severity" width="250" align="right" hspace="10">
+</a>
+
+[Explore the LSA homepage accessibility report](https://parubanjara.github.io/repos/accessibility-checker-skill/report.html). It shows the top five priorities in a table comparing Axe impact, LLM severity, and a brief rationale. Each priority links to its full evidence, reasoning, and suggested fix.
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br><br>
+<br>
+
 
 ## Install the skill
 
@@ -42,14 +54,14 @@ Give Claude Code this prompt:
 
 The installed `accessibility-checker/` directory contains:
 
-| File or directory                      | Purpose                                           |
-| -------------------------------------- | ------------------------------------------------- |
-| `SKILL.md`                             | Instructions to scan and assess a page.           |
-| `scripts/`                             | Setup, scanning, and report rendering scripts.    |
-| `assets/`                              | HTML and CSS for standalone reports.              |
-| `test/`                                | Mock page and automated tests.                    |
-| `package.json` and `package-lock.json` | Pinned npm dependencies.                          |
-| `LICENSE`                              | MIT license for the installed skill.              |
+| File or directory                      | Purpose                                        |
+| -------------------------------------- | ---------------------------------------------- |
+| `SKILL.md`                             | Instructions to scan and assess a page.        |
+| `scripts/`                             | Setup, scanning, and report rendering scripts. |
+| `assets/`                              | HTML and CSS for standalone reports.           |
+| `test/`                                | Mock page and automated tests.                 |
+| `package.json` and `package-lock.json` | Pinned npm dependencies.                       |
+| `LICENSE`                              | MIT license for the installed skill.           |
 
 ## Use the skill
 
