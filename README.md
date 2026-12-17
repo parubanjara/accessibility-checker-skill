@@ -17,22 +17,14 @@ This project uses [WCAG 2.1](https://www.w3.org/TR/WCAG21/) as its reference.
 
 ## Example report
 
-<a href="https://parubanjara.github.io/repos/accessibility-checker-skill/report.html">
-  <img src="images/preview_600x844.jpg" alt="Example accessibility report with scan results, LLM evaluation, and a priority table comparing Axe impact with LLM severity" width="270" align="right" hspace="10">
-</a>
-
 [Explore the LSA homepage accessibility report](https://parubanjara.github.io/repos/accessibility-checker-skill/report.html). It shows the top five priorities in a table comparing Axe impact, LLM severity, and a brief rationale. Each priority links to its full evidence, reasoning, and suggested fix.
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br><br>
-<br>
 
+The first two printed pages show the scan overview, LLM evaluation, and priority table. Select either image to open the full report.
+
+<p align="center">
+  <a href="https://parubanjara.github.io/repos/accessibility-checker-skill/report.html"><img src="images/report-page-1.jpg" alt="Example report page 1: scan overview with four summary counts" width="300"></a>
+  <a href="https://parubanjara.github.io/repos/accessibility-checker-skill/report.html"><img src="images/report-page-2.jpg" alt="Example report page 2: LLM evaluation and top five priorities comparing Axe impact with LLM severity" width="300"></a>
+</p>
 
 ## Install the skill
 
