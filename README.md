@@ -80,4 +80,8 @@ An automated scan can identify many issues, but it cannot establish WCAG conform
 
 ## Test
 
+Run the local tests with `npm test --prefix accessibility-checker`.
+
+The [cross-platform CI workflow](.github/workflows/cross-platform.yml) runs only when started manually; pushes and pull requests do not start it. To run it, open **Actions → Cross-platform checks → Run workflow** in GitHub and choose a branch. If you use GitHub CLI, run `gh workflow run cross-platform.yml --ref main`. View results on the workflow's Actions page.
+
 For tests in this repository, save reports under `accessibility-reports/`. That directory is ignored by Git.
