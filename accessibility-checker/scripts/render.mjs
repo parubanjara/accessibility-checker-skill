@@ -7,6 +7,7 @@ const severityValues = new Set(['Critical', 'Serious', 'Moderate', 'Minor']);
 const reportTemplate = readFileSync(new URL('../assets/report-template.html', import.meta.url), 'utf8');
 const reportCss = readFileSync(new URL('../assets/report.css', import.meta.url), 'utf8');
 const sentenceSegmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
+const impactValues = new Set(['critical', 'serious', 'moderate', 'minor']);
 export const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char]);
@@ -37,6 +38,26 @@ function firstSentence(value) {
   return sentenceSegmenter.segment(value)[Symbol.iterator]().next().value?.segment.trim() || value;
 }
 
+function impactCell(value) {
+  const impact = String(value || '').toLowerCase();
+  const cssClass = impactValues.has(impact) ? `severity-${impact}` : 'severity-neutral';
+  const label = value ? impact[0].toUpperCase() + impact.slice(1) : 'Not assigned';
+  return `<td class="severity-cell ${cssClass}">${escapeHtml(label)}</td>`;
+}
+
+function priorityTable(rows, count) {
+  if (!rows) return '<p>No findings to rank.</p>';
+  return `<p class="table-hint">Scroll the table horizontally to compare both ratings and read the rationale.</p>
+<div class="table-scroll" role="region" aria-label="Priority comparison table" tabindex="0">
+  <table class="priority-table">
+    <caption class="sr-only">Top ${count} findings with axe impact, LLM severity, and a brief LLM rationale</caption>
+    <colgroup><col class="rank-col"><col class="finding-col"><col class="rating-col"><col class="rating-col"><col class="rationale-col"></colgroup>
+    <thead><tr><th scope="col">Rank</th><th scope="col">Finding</th><th scope="col">Axe impact</th><th scope="col">LLM severity</th><th scope="col">LLM rationale</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+</div>`;
+}
+
 export function validateAssessment(manifest, assessment) {
   if (!manifest || !Array.isArray(manifest.findings)) throw new Error('Invalid findings.json.');
   if (!assessment || !Array.isArray(assessment.items) || typeof assessment.summary !== 'string') {
@@ -50,6 +71,9 @@ export function validateAssessment(manifest, assessment) {
     if (!severityValues.has(item.severity)) throw new Error(`Invalid LLM severity for ${item.id}`);
     if (typeof item.reason !== 'string' || !item.reason.trim() || typeof item.fix !== 'string' || !item.fix.trim()) {
       throw new Error(`Assessment for ${item.id} needs a reason and suggested fix.`);
+    }
+    if (item.shortReason !== undefined && (typeof item.shortReason !== 'string' || !item.shortReason.trim())) {
+      throw new Error(`Assessment for ${item.id} needs a nonempty shortReason when supplied.`);
     }
     if (!Number.isInteger(item.rank) || item.rank < 1 || item.rank > expected.size || seenRanks.has(item.rank)) {
       throw new Error(`Invalid or duplicate priority rank for ${item.id}`);
@@ -69,7 +93,9 @@ export function renderReport(manifest, assessment, topCount = 10) {
   const headingUrl = pageUrl ? `<a href="${escapeHtml(pageUrl)}">${escapeHtml(manifest.url)}</a>` : escapeHtml(manifest.url);
   const priorities = sorted.slice(0, topCount).map((item) => {
     const review = byId.get(item.id);
-    return `<li><div class="priority-head"><a href="#${escapeHtml(item.id)}">${escapeHtml(item.description)}</a> <span class="badge">${escapeHtml(review.severity)}</span></div><p>${escapeHtml(firstSentence(review.reason))}</p></li>`;
+    const status = item.kind === 'needs-review' ? 'Needs review' : 'Violation';
+    const rationale = review.shortReason || firstSentence(review.reason);
+    return `<tr><td class="rank-cell">${escapeHtml(review.rank)}</td><th scope="row" class="finding-cell"><a href="#${escapeHtml(item.id)}">${escapeHtml(item.description)}</a><span class="finding-status">${status}</span></th>${impactCell(item.axeImpact)}${impactCell(review.severity)}<td class="rationale-cell">${escapeHtml(rationale)}</td></tr>`;
   }).join('\n');
   const findings = sorted.map((item) => {
     const review = byId.get(item.id);
@@ -100,7 +126,7 @@ export function renderReport(manifest, assessment, topCount = 10) {
     PASSED_RULES: escapeHtml(manifest.counts.passedRules),
     ASSESSMENT_SUMMARY: escapeHtml(assessment.summary),
     TOP_COUNT: Math.min(topCount, sorted.length),
-    PRIORITY_CONTENT: priorities ? `<ol class="priority-list">${priorities}</ol>` : '<p>No findings to rank.</p>',
+    PRIORITY_CONTENT: priorityTable(priorities, Math.min(topCount, sorted.length)),
     FINDING_CONTENT: findings || '<p>Axe reported no violations or items needing review for this page.</p>'
   };
   return reportTemplate.replace(/\{\{([A-Z_]+)\}\}/g, (_match, key) => {

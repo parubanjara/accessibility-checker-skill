@@ -3,7 +3,7 @@ name: accessibility-checker
 description: Scan one HTTP(S) web page or localhost URL on macOS, Linux, or Windows with axe CLI and create an HTML report with separate LLM impact assessments and priorities.
 license: MIT
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # Accessibility checker
@@ -35,6 +35,7 @@ Read `findings.json`, consult `axe-results.json` for additional rule evidence, a
     {
       "id": "violation:0:0",
       "severity": "Serious",
+      "shortReason": "One or two sentences explaining this severity in context, including why it differs from axe when relevant.",
       "reason": "Why this element matters to users, including uncertainty if context is limited.",
       "fix": "Specific suggested correction.",
       "rank": 1
@@ -43,7 +44,7 @@ Read `findings.json`, consult `axe-results.json` for additional rule evidence, a
 }
 ```
 
-Use axe's [impact definitions](https://docs.deque.com/devtools-for-web/4/en/glossary/) for the separate LLM severity: `Critical` means the affected feature is completely blocked; `Serious` is a significant barrier; `Moderate` is a barrier that leaves basic access possible; `Minor` has lower impact. Rank all items from 1 to the number of findings, without duplicates. Consider blocked tasks, affected users, element role, frequency, page purpose, axe evidence, and any other reliable context. Keep axe's original impact unchanged; it is already in `findings.json`. Explain any different LLM rating in the `reason`. An `incomplete` axe result is **needs review**, not a confirmed violation; assess its review priority and state uncertainty. Never invent a passing manual test or claim WCAG conformance from this scan.
+Use axe's [impact definitions](https://docs.deque.com/devtools-for-web/4/en/glossary/) for the separate LLM severity: `Critical` means the affected feature is completely blocked; `Serious` is a significant barrier; `Moderate` is a barrier that leaves basic access possible; `Minor` has lower impact. Rank all items from 1 to the number of findings, without duplicates. Consider blocked tasks, affected users, element role, frequency, page purpose, axe evidence, and any other reliable context. Keep axe's original impact unchanged; it is already in `findings.json`. Write `shortReason` specifically for the comparison table and the full `reason` for the linked detail section. Explain any different LLM rating in both. An `incomplete` axe result is **needs review**, not a confirmed violation; assess its review priority and state uncertainty. Never invent a passing manual test or claim WCAG conformance from this scan.
 
 For a large result set, assess findings in batches, then assign one global ranking before rendering. Do not omit findings because the JSON is too large to read in one pass.
 
@@ -51,4 +52,4 @@ For a large result set, assess findings in batches, then assign one global ranki
 
 Run `bash "$SKILL_DIR/scripts/run.sh" --render REPORT_DIR [TOP_COUNT]` on macOS or Linux, or `powershell -NoProfile -ExecutionPolicy Bypass -File "$SKILL_DIR\scripts\run.ps1" --render REPORT_DIR [TOP_COUNT]` on Windows. `TOP_COUNT` defaults to **10**. The renderer requires an assessment for every item and writes `report.html` beside the JSON files. By default, provide the user with a brief summary and links to `report.html`, `axe-results.json`, `findings.json`, and `assessment.json`. Do not paste the full JSON into the reply unless requested. If there are no findings, use `{"summary":"...","items":[]}` and still render the report.
 
-The HTML report includes the LLM evaluation, top priorities, every finding, both ratings, WCAG tags, affected elements, fixes, review items, scan details, and links to the saved JSON. Automated checks and LLM reasoning do not establish WCAG conformance; manual testing remains necessary.
+The HTML report includes the LLM evaluation, a priority comparison table with axe impact and LLM severity side by side, brief LLM reasoning, and links to the detailed findings. Each detail includes full reasoning, WCAG tags, affected elements, fixes, review status, and scan evidence. Automated checks and LLM reasoning do not establish WCAG conformance; manual testing remains necessary.

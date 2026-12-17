@@ -105,15 +105,35 @@ test('renders supplied page content as text and separates ratings', () => {
       axeImpact: 'serious', tags: ['wcag111'], helpUrl: 'javascript:alert(1)', target: ['img'],
       html: '<img src=x>', failureSummary: 'Add alt', checks: [] }]
   };
-  const assessment = { summary: 'Summary', items: [{ id: 'violation:0:0', severity: 'Serious',
-    reason: 'Image conveys content', fix: 'Add meaningful alt', rank: 1 }] };
+  const assessment = { summary: 'Summary', items: [{ id: 'violation:0:0', severity: 'Minor',
+    shortReason: 'The image appears decorative, but its purpose needs confirmation.',
+    reason: 'The image appears decorative in context. Confirm its purpose before changing the text alternative.',
+    fix: 'Confirm whether the image conveys meaning.', rank: 1 }] };
   const html = renderReport(manifest, assessment);
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.match(html, /\{\{CSS\}\}/);
   assert.doesNotMatch(html, /<script>/);
   assert.doesNotMatch(html, /href="javascript:/);
-  assert.match(html, /LLM severity:<\/strong> Serious/);
+  assert.match(html, /<th scope="col">Axe impact<\/th><th scope="col">LLM severity<\/th><th scope="col">LLM rationale<\/th>/);
+  assert.match(html, /href="#violation:0:0"/);
+  assert.match(html, /severity-cell severity-serious">Serious<\/td><td class="severity-cell severity-minor">Minor<\/td>/);
+  assert.match(html, /The image appears decorative, but its purpose needs confirmation/);
+  assert.match(html, /LLM severity:<\/strong> Minor/);
   assert.match(html, /Axe impact:<\/strong> serious/);
+});
+
+test('keeps older assessments renderable when shortReason is absent', () => {
+  const manifest = {
+    url: 'https://example.test/', timestamp: '2026-01-01', testEngine: { name: 'axe', version: '4' },
+    counts: { violations: 1, violationElements: 1, needsReviewElements: 0, passedRules: 0 },
+    findings: [{ id: 'violation:0:0', kind: 'violation', ruleId: 'image-alt', description: 'Image needs alt',
+      axeImpact: 'serious', tags: [], helpUrl: '', target: ['img'], html: '<img>', failureSummary: '', checks: [] }]
+  };
+  const assessment = { summary: 'Summary', items: [{ id: 'violation:0:0', severity: 'Serious',
+    reason: 'The image conveys meaning. Its text alternative is missing.', fix: 'Add alt text.', rank: 1 }] };
+  const html = renderReport(manifest, assessment);
+  assert.match(html, /<td class="rationale-cell">The image conveys meaning\.<\/td>/);
+  assert.match(html, /LLM reasoning:<\/strong> The image conveys meaning\. Its text alternative is missing\./);
 });
 
 test('renders the empty report state with the same standalone layout', () => {
@@ -193,7 +213,8 @@ test('scans an actual local mock page with axe and saves JSON', async (t) => {
   const assessment = {
     summary: 'The mock page has unlabeled controls and an image without alternative text.',
     items: manifest.findings.map((finding, index) => ({
-      id: finding.id, severity: 'Serious', reason: 'The element may be unusable with assistive technology.',
+      id: finding.id, severity: 'Serious', shortReason: 'This element may block an assistive technology user.',
+      reason: 'The element may be unusable with assistive technology.',
       fix: 'Provide an accessible name or text alternative.', rank: index + 1
     }))
   };

@@ -56,7 +56,7 @@ Use these parts to construct your prompt:
 
 Replace `{URL}` in either prompt; replace or omit the optional sentences.
 
-The agent runs the local axe tool, assesses the results, and renders the report. By default, it gives you the HTML report and links to the raw JSON files: `axe-results.json`, `findings.json`, and `assessment.json`.
+The agent runs the local axe tool, assesses the results, and renders the report. The priority table compares axe impact and LLM severity, includes a brief LLM rationale, and links each finding to its full detail below. By default, the agent gives you the HTML report and links to the raw JSON files: `axe-results.json`, `findings.json`, and `assessment.json`.
 
 ### Codex
 
