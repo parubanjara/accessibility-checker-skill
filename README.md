@@ -5,7 +5,7 @@ This repository contains a skill that scans **one web page** with Deque's local 
 ## Example report
 
 <a href="https://parubanjara.github.io/repos/accessibility-checker-skill/report.html">
-  <img src="images/preview.png" alt="Example accessibility report with scan results, LLM evaluation, and a priority table comparing axe impact with LLM severity" width="300" align="right" hspace="10">
+  <img src="images/preview.jpg" alt="Example accessibility report with scan results, LLM evaluation, and a priority table comparing axe impact with LLM severity" width="300" align="right" hspace="10">
 </a>
 
 [Explore the LSA homepage accessibility report](https://parubanjara.github.io/repos/accessibility-checker-skill/report.html). It shows the top five priorities in a table comparing axe impact, LLM severity, and a brief rationale. Each priority links to its full evidence, reasoning, and suggested fix.
