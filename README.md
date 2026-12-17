@@ -1,6 +1,8 @@
 # Accessibility Checker Skill
 
-This repository contains a skill that scans **one web page** with Deque's local `@axe-core/cli` and creates a standalone HTML accessibility report. It preserves axe's JSON results and adds a separate, **reasoned LLM severity assessment** for every reported element using axe's impact levels. The default summary highlights the **top 10** priorities. The project uses [WCAG 2.1](https://www.w3.org/TR/WCAG21/) as its reference.
+This repository contains an agent skill that you can use to evaluate the accessibility of a webpage.  It scans the page with Deque's `@axe-core/cli` and creates a standalone HTML accessibility report. It displays Axe's results along with a **reasoned LLM severity assessment** for every reported element, using Axe's impact levels.
+
+This project uses [WCAG 2.1](https://www.w3.org/TR/WCAG21/) as its reference.
 
 ## Example report
 
@@ -14,7 +16,6 @@ This repository contains a skill that scans **one web page** with Deque's local 
 
 - [Example report](#example-report)
 - [Install the skill](#install-the-skill)
-  - [What's included](#whats-included)
 - [Use the skill](#use-the-skill)
 - [Understanding the results](#understanding-the-results)
 - [Requirements](docs/requirements.md)
@@ -22,6 +23,8 @@ This repository contains a skill that scans **one web page** with Deque's local 
 - [Test](#test)
 
 ## Install the skill
+
+See the system [Requirements](docs/requirements.md) before installing the skill.
 
 ### Codex
 
@@ -35,21 +38,18 @@ Give Claude Code this prompt:
 
 > Install the `accessibility-checker` directory from `https://github.com/parubanjara/accessibility-checker-skill` as a personal skill at `~/.claude/skills/accessibility-checker/`. Keep the entire directory, including its scripts and package files. Tell me when `/accessibility-checker` is available.
 
-Claude Code loads [personal skills](https://code.claude.com/docs/en/skills#choose-where-skills-load) from `~/.claude/skills/`.
-
 ### What's included
 
-These files, steps, and guides support the installation:
+The installed `accessibility-checker/` directory contains:
 
-| Item                                   | Purpose                                                                                |
-| -------------------------------------- | -------------------------------------------------------------------------------------- |
-| Installation                           | The agent installs the complete skill directory and sets up its tools when first used. |
-| `SKILL.md`                             | Instructions the agent follows to scan and assess a page.                              |
-| `scripts/`                             | Launchers, setup, scanning, and report rendering.                                      |
-| `assets/`                              | HTML and CSS used to render standalone reports.                                        |
-| `package.json` and `package-lock.json` | Pinned npm dependencies.                                                               |
-| `LICENSE`                              | MIT license for the installed skill.                                                   |
-| [Requirements](docs/requirements.md)   | Supported platforms and setup needs.                                                   |
+| File or directory                      | Purpose                                           |
+| -------------------------------------- | ------------------------------------------------- |
+| `SKILL.md`                             | Instructions to scan and assess a page.           |
+| `scripts/`                             | Setup, scanning, and report rendering scripts.    |
+| `assets/`                              | HTML and CSS for standalone reports.              |
+| `test/`                                | Mock page and automated tests.                    |
+| `package.json` and `package-lock.json` | Pinned npm dependencies.                          |
+| `LICENSE`                              | MIT license for the installed skill.              |
 
 ## Use the skill
 
