@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility report — {{PAGE_TITLE}}</title>
+<style>
+{{CSS}}</style></head><body>
+<a class="skip-link" href="#report-content">Skip to report content</a>
+<header class="report-header"><div class="shell"><p class="eyebrow">Accessibility audit · Single page</p><h1>Accessibility report</h1><p class="page-address">{{PAGE_LINK}}</p><dl class="report-meta"><div><dt>Scanned</dt><dd>{{SCAN_TIME}}</dd></div><div><dt>Engine</dt><dd>{{ENGINE}}</dd></div></dl><nav class="section-nav" aria-label="Report sections"><a href="#scope">Overview</a><a href="#evaluation">Assessment</a><a href="#priorities">Priorities</a><a href="#all-findings">All findings</a></nav></div></header>
+<main id="report-content" class="shell">
+<section aria-labelledby="scope"><p class="eyebrow">01 / Overview</p><h2 id="scope">Scan overview</h2>
+<p class="notice">This is an automated scan of one page, followed by LLM assessment of the reported items. It does not establish WCAG conformance. Manual testing is still needed.</p>
+<div class="stats"><div class="stat"><strong>{{VIOLATION_ELEMENTS}}</strong><span>Affected elements</span></div><div class="stat"><strong>{{VIOLATIONS}}</strong><span>Failed rules</span></div><div class="stat"><strong>{{NEEDS_REVIEW_ELEMENTS}}</strong><span>Elements needing review</span></div><div class="stat"><strong>{{PASSED_RULES}}</strong><span>Passed rules</span></div></div>
+<div class="source-files"><strong>Source files</strong><a href="axe-results.json">Raw axe JSON</a><a href="findings.json">Findings JSON</a><a href="assessment.json">LLM assessment JSON</a></div></section>
+<section class="assessment" aria-labelledby="evaluation"><p class="eyebrow">02 / Assessment</p><h2 id="evaluation">LLM evaluation</h2><p>{{ASSESSMENT_SUMMARY}}</p></section>
+<section aria-labelledby="priorities"><p class="eyebrow">03 / Priority list</p><h2 id="priorities">Top {{TOP_COUNT}} priorities</h2><p class="section-intro">Items are ordered by the LLM assessment. Select a priority to see its full reasoning and suggested fix.</p>{{PRIORITY_CONTENT}}</section>
+<section aria-labelledby="all-findings"><p class="eyebrow">04 / Detailed findings</p><h2 id="all-findings">All findings</h2><p class="section-intro">Each finding keeps axe impact separate from the LLM severity assessment and includes the evidence and recommended next step.</p>{{FINDING_CONTENT}}</section>
+</main></body></html>

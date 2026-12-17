@@ -3,7 +3,7 @@ name: accessibility-checker
 description: Scan one HTTP(S) web page or localhost URL on macOS, Linux, or Windows with axe CLI and create an HTML report with separate LLM impact assessments and priorities.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Accessibility checker

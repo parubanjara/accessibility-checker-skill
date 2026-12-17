@@ -101,7 +101,7 @@ test('renders supplied page content as text and separates ratings', () => {
   const manifest = {
     url: 'https://example.test/?q=<script>', timestamp: '2026-01-01', testEngine: { name: 'axe', version: '4' },
     counts: { violations: 1, violationElements: 1, needsReviewElements: 0, passedRules: 0 },
-    findings: [{ id: 'violation:0:0', kind: 'violation', ruleId: 'image-alt', description: '<script>alert(1)</script>',
+    findings: [{ id: 'violation:0:0', kind: 'violation', ruleId: 'image-alt', description: '<script>alert(1)</script> {{CSS}}',
       axeImpact: 'serious', tags: ['wcag111'], helpUrl: 'javascript:alert(1)', target: ['img'],
       html: '<img src=x>', failureSummary: 'Add alt', checks: [] }]
   };
@@ -109,10 +109,26 @@ test('renders supplied page content as text and separates ratings', () => {
     reason: 'Image conveys content', fix: 'Add meaningful alt', rank: 1 }] };
   const html = renderReport(manifest, assessment);
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.match(html, /\{\{CSS\}\}/);
   assert.doesNotMatch(html, /<script>/);
   assert.doesNotMatch(html, /href="javascript:/);
   assert.match(html, /LLM severity:<\/strong> Serious/);
   assert.match(html, /Axe impact:<\/strong> serious/);
+});
+
+test('renders the empty report state with the same standalone layout', () => {
+  const manifest = {
+    url: 'https://example.test/', timestamp: '2026-01-01T12:00:00Z',
+    testEngine: { name: 'axe-core', version: '4' },
+    counts: { violations: 0, violationElements: 0, needsReviewElements: 0, passedRules: 32 },
+    findings: []
+  };
+  const html = renderReport(manifest, { summary: 'No findings from this scan.', items: [] });
+  assert.match(html, /Top 0 priorities/);
+  assert.match(html, /No findings to rank/);
+  assert.match(html, /Axe reported no violations or items needing review/);
+  assert.match(html, /<style>[\s\S]*<\/style>/);
+  assert.match(html, /<time datetime="2026-01-01T12:00:00\.000Z">/);
 });
 
 test('scans an actual local mock page with axe and saves JSON', async (t) => {

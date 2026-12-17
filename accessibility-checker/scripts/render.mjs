@@ -1,8 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const severityValues = new Set(['Critical', 'Serious', 'Moderate', 'Minor']);
+const reportTemplate = readFileSync(new URL('../assets/report-template.html', import.meta.url), 'utf8');
+const reportCss = readFileSync(new URL('../assets/report.css', import.meta.url), 'utf8');
+const sentenceSegmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
 export const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char]);
@@ -20,6 +24,17 @@ function formatWcagTag(tag) {
   const criterion = /^wcag([1-4])(\d)(\d{1,2})$/i.exec(tag);
   if (criterion) return `WCAG ${criterion[1]}.${criterion[2]}.${criterion[3]}`;
   return tag;
+}
+
+function formatScanTime(value) {
+  const date = new Date(value);
+  if (!value || Number.isNaN(date.getTime())) return escapeHtml(value || 'Unknown');
+  const iso = date.toISOString();
+  return `<time datetime="${escapeHtml(iso)}">${escapeHtml(iso.slice(0, 16).replace('T', ' '))} UTC</time>`;
+}
+
+function firstSentence(value) {
+  return sentenceSegmenter.segment(value)[Symbol.iterator]().next().value?.segment.trim() || value;
 }
 
 export function validateAssessment(manifest, assessment) {
@@ -54,7 +69,7 @@ export function renderReport(manifest, assessment, topCount = 10) {
   const headingUrl = pageUrl ? `<a href="${escapeHtml(pageUrl)}">${escapeHtml(manifest.url)}</a>` : escapeHtml(manifest.url);
   const priorities = sorted.slice(0, topCount).map((item) => {
     const review = byId.get(item.id);
-    return `<li><a href="#${escapeHtml(item.id)}">${escapeHtml(item.description)}</a> <span class="badge">${escapeHtml(review.severity)}</span> — ${escapeHtml(review.reason)}</li>`;
+    return `<li><div class="priority-head"><a href="#${escapeHtml(item.id)}">${escapeHtml(item.description)}</a> <span class="badge">${escapeHtml(review.severity)}</span></div><p>${escapeHtml(firstSentence(review.reason))}</p></li>`;
   }).join('\n');
   const findings = sorted.map((item) => {
     const review = byId.get(item.id);
@@ -73,30 +88,25 @@ export function renderReport(manifest, assessment, topCount = 10) {
       <p><strong>Suggested fix:</strong> ${escapeHtml(review.fix)}</p>
     </article>`;
   }).join('\n');
-  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Accessibility report — ${escapeHtml(manifest.url)}</title>
-<style>
-  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
-  body { max-width: 75rem; margin: 0 auto; padding: 1.5rem; }
-  a { text-decoration-thickness: .1em; text-underline-offset: .15em; }
-  a:focus-visible { outline: 3px solid #bd5200; outline-offset: 3px; }
-  .finding { border: 1px solid currentColor; border-radius: .4rem; padding: 1rem 1.25rem; margin: 1.25rem 0; }
-  .badge { border: 1px solid currentColor; border-radius: .3rem; padding: .1rem .35rem; white-space: nowrap; }
-  pre { overflow-x: auto; padding: .75rem; border: 1px solid currentColor; }
-  code { overflow-wrap: anywhere; }
-  li { margin-block: .6rem; }
-</style></head><body>
-<header><h1>Accessibility report</h1><p><strong>Page:</strong> ${headingUrl}</p><p><strong>Scan time:</strong> ${escapeHtml(manifest.timestamp || 'Unknown')} · <strong>Engine:</strong> ${escapeHtml(manifest.testEngine.name || 'axe')} ${escapeHtml(manifest.testEngine.version || '')}</p></header>
-<main>
-<section aria-labelledby="scope"><h2 id="scope">Scope and results</h2>
-<p>This is an automated scan of one page, followed by LLM assessment of the reported items. It does not establish WCAG conformance. Manual testing is still needed.</p>
-<p>${escapeHtml(manifest.counts.violationElements)} affected elements in ${escapeHtml(manifest.counts.violations)} failed rules; ${escapeHtml(manifest.counts.needsReviewElements)} elements need review; ${escapeHtml(manifest.counts.passedRules)} rules passed.</p>
-<p><a href="axe-results.json">Download raw axe JSON</a> · <a href="findings.json">Download findings JSON</a> · <a href="assessment.json">Download LLM assessment JSON</a></p></section>
-<section aria-labelledby="evaluation"><h2 id="evaluation">LLM evaluation</h2><p>${escapeHtml(assessment.summary)}</p></section>
-<section aria-labelledby="priorities"><h2 id="priorities">Top ${Math.min(topCount, sorted.length)} priorities</h2>${priorities ? `<ol>${priorities}</ol>` : '<p>No findings to rank.</p>'}</section>
-<section aria-labelledby="all-findings"><h2 id="all-findings">All findings</h2>${findings || '<p>Axe reported no violations or items needing review for this page.</p>'}</section>
-</main></body></html>\n`;
+  const slots = {
+    PAGE_TITLE: escapeHtml(manifest.url),
+    CSS: reportCss,
+    PAGE_LINK: headingUrl,
+    SCAN_TIME: formatScanTime(manifest.timestamp),
+    ENGINE: `${escapeHtml(manifest.testEngine.name || 'axe')} ${escapeHtml(manifest.testEngine.version || '')}`,
+    VIOLATION_ELEMENTS: escapeHtml(manifest.counts.violationElements),
+    VIOLATIONS: escapeHtml(manifest.counts.violations),
+    NEEDS_REVIEW_ELEMENTS: escapeHtml(manifest.counts.needsReviewElements),
+    PASSED_RULES: escapeHtml(manifest.counts.passedRules),
+    ASSESSMENT_SUMMARY: escapeHtml(assessment.summary),
+    TOP_COUNT: Math.min(topCount, sorted.length),
+    PRIORITY_CONTENT: priorities ? `<ol class="priority-list">${priorities}</ol>` : '<p>No findings to rank.</p>',
+    FINDING_CONTENT: findings || '<p>Axe reported no violations or items needing review for this page.</p>'
+  };
+  return reportTemplate.replace(/\{\{([A-Z_]+)\}\}/g, (_match, key) => {
+    if (!(key in slots)) throw new Error(`Unknown report template slot: ${key}`);
+    return slots[key];
+  });
 }
 
 export async function renderFromDir(dir, topCount = 10) {

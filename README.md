@@ -37,6 +37,7 @@ These files, steps, and guides support the installation:
 | Installation                           | The agent installs the complete skill directory and sets up its tools when first used. |
 | `SKILL.md`                             | Instructions the agent follows to scan and assess a page.                              |
 | `scripts/`                             | Launchers, setup, scanning, and report rendering.                                      |
+| `assets/`                              | HTML and CSS used to render standalone reports.                                        |
 | `package.json` and `package-lock.json` | Pinned npm dependencies.                                                               |
 | `LICENSE`                              | MIT license for the installed skill.                                                   |
 | [Requirements](docs/requirements.md)   | Supported platforms and setup needs.                                                   |
