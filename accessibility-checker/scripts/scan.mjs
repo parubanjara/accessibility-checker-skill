@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { normalizeResults } from './findings.mjs';
@@ -46,6 +46,8 @@ export async function runScan(url, outputDir, axeBin) {
   let raw;
   try { raw = JSON.parse(output); } catch { throw new Error('Axe did not return valid JSON.'); }
   const findings = normalizeResults(raw);
+  await Promise.all(['assessment.json', 'report.html'].map((name) =>
+    rm(join(targetDir, name), { force: true })));
   await writeFile(join(targetDir, 'axe-results.json'), JSON.stringify(raw, null, 2) + '\n');
   await writeFile(join(targetDir, 'findings.json'), JSON.stringify(findings, null, 2) + '\n');
   return { targetDir, findings };

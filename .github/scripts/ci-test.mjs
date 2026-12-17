@@ -12,10 +12,11 @@ for (const [stream, destination] of [[child.stdout, process.stdout], [child.stde
   });
 }
 child.on('error', (error) => { console.error(error); process.exitCode = 1; });
-child.on('close', (code) => {
-  if (code !== 0) {
+child.on('close', (code, signal) => {
+  const exitCode = code === 0 && !signal ? 0 : (code || 1);
+  if (exitCode !== 0) {
     const escaped = recent.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
     console.log(`::error title=Cross-platform test failure::${escaped}`);
   }
-  process.exitCode = code || 0;
+  process.exitCode = exitCode;
 });
