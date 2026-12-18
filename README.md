@@ -1,9 +1,6 @@
 # Accessibility Checker Skill
 
-This repository contains an agent skill that you can use to evaluate the accessibility of a webpage. It scans the page with Deque's `@axe-core/cli` and creates a standalone HTML accessibility report. It displays Axe's results along with a **reasoned LLM severity assessment** for every reported element, using Axe's impact levels.
-
-This project uses [WCAG 2.1](https://www.w3.org/TR/WCAG21/) as its reference.
-
+This repository contains an agent skill that you can use to evaluate the accessibility of a webpage. It scans the page with Deque's `@axe-core/cli` and creates a standalone HTML accessibility report. Axe runs its default rules, including WCAG-tagged and best-practice checks. The report displays Axe's results along with a separate, **reasoned LLM severity assessment** for every reported element, using Axe's impact levels.
 
 ## Table of contents
 

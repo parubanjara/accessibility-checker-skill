@@ -8,7 +8,7 @@ metadata:
 
 # Accessibility checker
 
-Use this skill when asked to assess a single web page with a local accessibility tool and produce a report. Use the installed `@axe-core/cli`; do not substitute an LLM-only audit. The project follows [WCAG 2.1](https://www.w3.org/TR/WCAG21/).
+Use this skill when asked to assess a single web page with a local accessibility tool and produce a report. Use the installed `@axe-core/cli`; do not substitute an LLM-only audit.
 
 ## Scan
 
